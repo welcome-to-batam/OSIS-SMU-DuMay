@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#007bff">
+
+    <title>Profil Anggota - OSIS SMU DuMay</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+
+    <style>
+        body {
+            margin: 0;
+            background: #f1f5f9;
+        }
+
+        .profil-page-header {
+            background: #123f66;
+            color: white;
+            padding: 18px 20px 22px;
+        }
+
+        .profil-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .profil-page-header h1 {
+            font-size: 24px;
+            margin: 0 0 8px;
+        }
+
+        .profil-page-header p {
+            font-size: 14px;
+            line-height: 1.6;
+            margin: 0;
+            color: #dbeafe;
+        }
+
+        .profil-page-main {
+            max-width: 750px;
+            margin: 0 auto;
+            padding: 20px 16px 60px;
+            min-height: 70vh;
+        }
+
+        /* === Loading state === */
+        .profil-loading {
+            text-align: center;
+            padding: 60px 20px;
+            color: #64748b;
+        }
+        .profil-loading .spinner {
+            display: inline-block;
+            width: 32px;
+            height: 32px;
+            border: 3px solid #e2e8f0;
+            border-top-color: #007bff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 12px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* === Profile Card === */
+        .profil-card {
+            background: linear-gradient(135deg, #1a237e, #283593);
+            color: #fff;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            box-shadow: 0 10px 30px rgba(26, 35, 126, 0.25);
+        }
+        .profil-card-photo {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            border: 3px solid rgba(255,255,255,0.3);
+            object-fit: cover;
+            background: #fff;
+            flex-shrink: 0;
+        }
+        .profil-card-info { flex: 1; min-width: 0; }
+        .profil-card-info h2 {
+            margin: 0 0 4px;
+            font-size: 1.3rem;
+            word-break: break-word;
+        }
+        .profil-card-info p {
+            margin: 0;
+            font-size: 0.85rem;
+            opacity: 0.85;
+            word-break: break-word;
+        }
+        .profil-card-badges {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+        .profil-badge {
+            padding: 3px 10px;
+            background: rgba(255,255,255,0.18);
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* === Edit Form === */
+        .profil-edit-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+            margin-bottom: 20px;
+        }
+        .profil-edit-card h3 {
+            margin: 0 0 6px;
+            color: #1a237e;
+            font-size: 1.15rem;
+        }
+        .profil-edit-card .subtitle {
+            color: #64748b;
+            font-size: 0.9rem;
+            margin: 0 0 20px;
+        }
+        .profil-edit-section {
+            margin-bottom: 24px;
+            padding-bottom: 20px;
+            border-bottom: 1px dashed #e2e8f0;
+        }
+        .profil-edit-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        .profil-edit-section h4 {
+            margin: 0 0 12px;
+            color: #475569;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .profil-form-group {
+            margin-bottom: 14px;
+        }
+        .profil-form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+        .profil-form-group input,
+        .profil-form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            background: #fff;
+            box-sizing: border-box;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .profil-form-group input:focus,
+        .profil-form-group textarea:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0,123,255,0.15);
+        }
+        .profil-form-group input:read-only,
+        .profil-form-group textarea:read-only {
+            background: #f1f5f9;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+        .profil-form-group small {
+            display: block;
+            color: #94a3b8;
+            font-size: 0.78rem;
+            margin-top: 4px;
+        }
+
+        /* Photo upload */
+        .profil-photo-upload {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            margin-bottom: 8px;
+        }
+        .profil-photo-preview {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #e2e8f0;
+            background: #f1f5f9;
+        }
+        .profil-photo-actions {
+            flex: 1;
+        }
+        .profil-photo-actions input[type="file"] {
+            display: none;
+        }
+        .profil-photo-btn {
+            display: inline-block;
+            padding: 8px 14px;
+            background: #007bff;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .profil-photo-btn:hover { background: #0056b3; }
+        .profil-photo-btn.btn-remove {
+            background: #fee2e2;
+            color: #b91c1c;
+            margin-left: 6px;
+        }
+        .profil-photo-btn.btn-remove:hover { background: #fecaca; }
+
+        /* Save button */
+        .profil-btn-save {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 12px;
+            transition: transform 0.1s, box-shadow 0.2s;
+        }
+        .profil-btn-save:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(0,123,255,0.35);
+        }
+        .profil-btn-save:disabled {
+            background: #cbd5e1;
+            cursor: not-allowed;
+        }
+
+        /* Logout button */
+        .profil-btn-logout {
+            width: 100%;
+            padding: 12px;
+            background: #fee2e2;
+            color: #b91c1c;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .profil-btn-logout:hover { background: #fecaca; }
+
+        @media (min-width: 768px) {
+            .profil-page-header {
+                padding-left: max(25px, calc((100% - 750px) / 2));
+                padding-right: max(25px, calc((100% - 750px) / 2));
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="profil-page-header">
+
+        <a href="index.html" class="profil-back">
+            ← Kembali ke Beranda
+        </a>
+
+        <h1>👤 Profil Anggota</h1>
+
+        <p>Kelola data dan foto profilmu sebagai anggota OSIS.</p>
+
+    </header>
+
+    <main class="profil-page-main">
+
+        <!-- Loading state -->
+        <div id="profilLoading" class="profil-loading">
+            <div class="spinner"></div>
+            <p>Memuat data anggota...</p>
+        </div>
+
+        <!-- Not logged in -->
+        <div id="profilNotLoggedIn" style="display:none; text-align:center; padding:60px 20px;">
+            <div style="font-size:3rem; margin-bottom:12px;">🔒</div>
+            <h3 style="color:#1a237e; margin-bottom:8px;">Anda belum login</h3>
+            <p style="color:#64748b; margin-bottom:20px;">
+                Silakan login sebagai anggota OSIS untuk melihat halaman profil.
+            </p>
+            <a href="index.html" style="
+                display:inline-block;
+                padding:12px 24px;
+                background:#007bff;
+                color:#fff;
+                text-decoration:none;
+                border-radius:10px;
+                font-weight:600;
+            ">← Kembali ke Beranda</a>
+        </div>
+
+        <!-- Profil container (shown setelah data anggota ter-load) -->
+        <div id="profilContainer" style="display:none;">
+
+            <!-- Profil Card -->
+            <div class="profil-card">
+                <img id="profilPhoto" src="" alt="Foto Profil" class="profil-card-photo">
+                <div class="profil-card-info">
+                    <h2 id="profilName">—</h2>
+                    <p id="profilEmail">—</p>
+                    <div class="profil-card-badges">
+                        <span class="profil-badge" id="profilBadgeJabatan">—</span>
+                        <span class="profil-badge" id="profilBadgeBidang">—</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Edit Form -->
+            <div class="profil-edit-card">
+                <h3>Edit Profil</h3>
+                <p class="subtitle">Perbarui data diri Anda. Field bertanda <span style="color:#b91c1c;">*</span> wajib diisi.</p>
+
+                <form id="profilEditForm">
+
+                    <!-- Section: Foto -->
+                    <div class="profil-edit-section">
+                        <h4>Foto Profil</h4>
+                        <div class="profil-photo-upload">
+                            <img id="editPhotoPreview" src="" alt="Pratinjau foto" class="profil-photo-preview">
+                            <div class="profil-photo-actions">
+                                <input type="file" id="editPhotoInput" accept="image/*">
+                                <label for="editPhotoInput" class="profil-photo-btn">Pilih Foto</label>
+                                <button type="button" id="btnRemovePhoto" class="profil-photo-btn btn-remove" style="display:none;">Hapus Foto</button>
+                                <small>Format: JPG/PNG. Otomatis dikompres. Maks 15 MB sebelum kompres.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Data Editable -->
+                    <div class="profil-edit-section">
+                        <h4>Data Diri (Bisa Diedit)</h4>
+
+                        <div class="profil-form-group">
+                            <label for="editNama">Nama Lengkap <span style="color:#b91c1c;">*</span></label>
+                            <input type="text" id="editNama" maxlength="100" required>
+                        </div>
+
+                        <div class="profil-form-group">
+                            <label for="editWA">Nomor WhatsApp <span style="color:#b91c1c;">*</span></label>
+                            <input type="tel" id="editWA" placeholder="08xxxxxxxxxx" maxlength="20" required>
+                        </div>
+
+                        <div class="profil-form-group">
+                            <label for="editTglLahir">Tanggal Lahir</label>
+                            <input type="date" id="editTglLahir">
+                        </div>
+
+                        <div class="profil-form-group">
+                            <label for="editHobi">Hobi / Minat</label>
+                            <input type="text" id="editHobi" maxlength="200" placeholder="Contoh: fotografi, futsal, mc">
+                        </div>
+
+                        <div class="profil-form-group">
+                            <label for="editMotivasi">Motivasi Bergabung</label>
+                            <textarea id="editMotivasi" rows="4" maxlength="1000" placeholder="Kenapa kamu bergabung dengan OSIS?"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Section: Data Read-only (admin-controlled) -->
+                    <div class="profil-edit-section">
+                        <h4>Data Sekolah (Dikelola Admin)</h4>
+                        <p style="font-size:0.85rem; color:#94a3b8; margin:0 0 12px;">
+                            Field di bawah ini hanya bisa diubah oleh admin OSIS. Hubungi pembina/pengurus kalau ada perubahan.
+                        </p>
+
+                        <div class="profil-form-group">
+                            <label for="roNIS">NIS</label>
+                            <input type="text" id="roNIS" readonly>
+                        </div>
+                        <div class="profil-form-group">
+                            <label for="roKelas">Kelas</label>
+                            <input type="text" id="roKelas" readonly>
+                        </div>
+                        <div class="profil-form-group">
+                            <label for="roJabatan">Jabatan</label>
+                            <input type="text" id="roJabatan" readonly>
+                        </div>
+                        <div class="profil-form-group">
+                            <label for="roBidang">Bidang / Divisi</label>
+                            <input type="text" id="roBidang" readonly>
+                        </div>
+                        <div class="profil-form-group">
+                            <label for="roTahunAjaran">Tahun Ajaran</label>
+                            <input type="text" id="roTahunAjaran" readonly>
+                        </div>
+                        <div class="profil-form-group">
+                            <label for="roGender">Jenis Kelamin</label>
+                            <input type="text" id="roGender" readonly>
+                        </div>
+                        <div class="profil-form-group">
+                            <label for="roEmail">Email</label>
+                            <input type="email" id="roEmail" readonly>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="profil-btn-save" id="btnSaveProfil">Simpan Perubahan</button>
+                </form>
+            </div>
+
+            <!-- Logout -->
+            <button class="profil-btn-logout" id="btnLogoutProfil">Keluar dari Akun</button>
+
+        </div>
+
+    </main>
+
+    <footer>
+        <p>&copy; 2026 OSIS SMU DuMay</p>
+    </footer>
+
+    <script type="module" src="./profil-anggota.js"></script>
+
+</body>
+</html>
