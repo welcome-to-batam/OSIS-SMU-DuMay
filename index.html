@@ -67,7 +67,9 @@
             <span>Profil</span>
         </a>
     </nav>
-
+    
+      <div id="user-display-anggota"></div>
+    
     <main>
         <div class="banner-container">
             <img src="banner.png" alt="Banner SMU DuMay" class="main-banner">
@@ -80,11 +82,11 @@
         
         <!-- 1. Grid Menu Dua Kolom -->
         <div class="menu-grid">
-            <a href="admin.html" class="menu-item">
-                <div class="icon-box icon-blue">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-                </div>
-                <span>Profil OSIS</span>
+            <a href="#" class="menu-item" id="btn-anggota-osis">
+    <div class="icon-box icon-blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+    </div>
+    <span>Anggota OSIS</span>
             </a>
             <a href="agenda.html" class="menu-item">
                 <div class="icon-box icon-green">
@@ -148,7 +150,77 @@
         <p>&copy; 2026 OSIS SMU DuMay</p>
     </footer>
 
+    <!-- Modal Pendaftaran Anggota OSIS -->
+<div id="modal-anggota" class="modal-overlay-anggota">
+    <div class="modal-card-anggota">
+        <button class="modal-close-anggota" id="close-modal-anggota">&times;</button>
+        <h2>Pendaftaran Anggota OSIS</h2>
+        <p class="modal-subtitle">Lengkapi semua data. Field bertanda <span class="anggota-req">*</span> wajib diisi.</p>
+
+        <div class="anggota-form-progress">
+            <div class="anggota-progress-bar"><div class="anggota-progress-fill" id="progress-fill-anggota"></div></div>
+            <div class="anggota-progress-text" id="progress-text-anggota">0% lengkap</div>
+        </div>
+
+        <div class="anggota-auth-tabs">
+            <button class="anggota-tab active" data-tab="email">Email & Password</button>
+            <button class="anggota-tab" data-tab="google">Google Gmail</button>
+        </div>
+
+        <!-- Panel Email -->
+        <div id="panel-email-anggota">
+            <form id="form-anggota-email">
+                <div class="anggota-form-row">
+                    <label for="anggota-email">Email <span class="anggota-req">*</span></label>
+                    <input type="email" id="anggota-email" placeholder="nama@email.com" required>
+                    <div class="anggota-field-error" data-for="anggota-email">Format email tidak valid</div>
+                </div>
+                <div class="anggota-form-grid-2">
+                    <div class="anggota-form-row">
+                        <label for="anggota-password">Password <span class="anggota-req">*</span></label>
+                        <input type="password" id="anggota-password" placeholder="Min. 8 karakter" required>
+                        <div class="anggota-field-error" data-for="anggota-password">Minimal 8 karakter</div>
+                    </div>
+                    <div class="anggota-form-row">
+                        <label for="anggota-password2">Konfirmasi <span class="anggota-req">*</span></label>
+                        <input type="password" id="anggota-password2" placeholder="Ulangi password" required>
+                        <div class="anggota-field-error" data-for="anggota-password2">Password tidak cocok</div>
+                    </div>
+                </div>
+                <div class="anggota-divider">Data Anggota OSIS</div>
+                <div id="osis-fields-email-anggota"></div>
+                <button type="submit" class="anggota-btn-submit" id="btn-submit-email-anggota" disabled>Daftar Sekarang</button>
+            </form>
+        </div>
+
+        <!-- Panel Google -->
+        <div id="panel-google-anggota" style="display:none;">
+            <button class="anggota-google-btn" id="btn-google-signin-anggota">
+                <svg viewBox="0 0 48 48">
+                    <path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.3c-1.649,4.657-6.081,8-11.3,8c-6.627,0-12-5.373-12-12s5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24s8.955,20,20,20s20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/>
+                    <path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/>
+                    <path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/>
+                    <path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.3c-0.792,2.237-2.231,4.166-4.087,5.571l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/>
+                </svg>
+                <span>Lanjutkan dengan Google</span>
+            </button>
+            <div id="google-user-info-anggota" style="display:none; margin-top:16px; padding:12px; background:#f5f5f5; border-radius:8px;">
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <img id="google-avatar-anggota" src="" alt="" style="width:40px; height:40px; border-radius:50%;">
+                    <div>
+                        <div id="google-name-anggota" style="font-weight:600;"></div>
+                        <div id="google-email-anggota" style="font-size:.85rem; color:#666;"></div>
+                    </div>
+                </div>
+            </div>
+            <div id="osis-fields-google-anggota" style="display:none; margin-top:16px;"></div>
+            <button type="button" class="anggota-btn-submit" id="btn-submit-google-anggota" disabled style="display:none;">Simpan Data Anggota</button>
+        </div>
+    </div>
+</div>
+
     <script type="module" src="./aspirasi-public.js"></script>
+    <script type="module" src="./anggota-public.js"></script>
 
     <script>
         if ('serviceWorker' in navigator) {
