@@ -882,3 +882,399 @@ body.admin-body {
     opacity: 0.8;
     cursor: not-allowed;
 }
+
+/* ============================================================
+   STYLE: Anggota OSIS (public form + admin list + user card)
+   OSIS SMU DuMay
+   ============================================================
+   Tempel seluruh isi file ini ke:
+   - style.css (untuk bagian publik: modal, form, user card)
+   - admin.css (untuk bagian admin: filter, list, card anggota)
+
+   Atau lebih simple: tempel SEMUA ke style.css dan admin.css
+   keduanya. CSS yang tidak dipakai tidak akan mengganggu.
+   ============================================================ */
+
+/* === MODAL FORM PENDAFTARAN (publik) === */
+.modal-overlay-anggota {
+  position: fixed; inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 9999;
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+.modal-overlay-anggota.active { display: flex; }
+
+.modal-card-anggota {
+  background: #fff;
+  border-radius: 16px;
+  padding: 28px 24px;
+  max-width: 560px;
+  width: 100%;
+  margin: 20px auto;
+  position: relative;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  animation: anggotaSlideIn 0.25s ease-out;
+}
+@keyframes anggotaSlideIn {
+  from { transform: translateY(30px); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+
+.modal-card-anggota h2 {
+  color: #1a237e;
+  font-size: 1.4rem;
+  margin-bottom: 6px;
+}
+.modal-card-anggota .modal-subtitle {
+  color: #666;
+  font-size: 0.9rem;
+  margin-bottom: 20px;
+}
+.modal-close-anggota {
+  position: absolute; top: 12px; right: 14px;
+  background: none; border: none; font-size: 28px;
+  color: #999; cursor: pointer; line-height: 1;
+  padding: 4px 8px; border-radius: 50%;
+}
+.modal-close-anggota:hover { background: #f0f0f0; color: #333; }
+
+/* === TABS AUTH === */
+.anggota-auth-tabs {
+  display: flex; gap: 8px; margin-bottom: 20px;
+}
+.anggota-tab {
+  flex: 1; padding: 10px;
+  border: 1px solid #ddd; background: #fff;
+  border-radius: 8px; cursor: pointer;
+  font-weight: 600; font-size: 0.9rem;
+  color: #666; transition: all 0.15s;
+}
+.anggota-tab.active {
+  background: #007bff; color: #fff; border-color: #007bff;
+}
+
+/* === GOOGLE BUTTON === */
+.anggota-google-btn {
+  width: 100%; padding: 12px;
+  background: #fff; border: 1px solid #ddd;
+  border-radius: 10px; cursor: pointer;
+  font-size: 0.95rem; font-weight: 600;
+  color: #333;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  transition: background 0.15s;
+}
+.anggota-google-btn:hover { background: #f8f9fa; }
+.anggota-google-btn svg { width: 20px; height: 20px; }
+
+/* === FORM FIELDS === */
+.anggota-form-row { margin-bottom: 14px; }
+.anggota-form-row label {
+  display: block; font-size: 0.85rem; font-weight: 600;
+  color: #333; margin-bottom: 6px;
+}
+.anggota-req { color: #d32f2f; }
+.anggota-form-row input,
+.anggota-form-row select,
+.anggota-form-row textarea {
+  width: 100%; padding: 10px 12px;
+  border: 1px solid #ccc; border-radius: 8px;
+  font-size: 0.95rem; font-family: inherit; background: #fff;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  box-sizing: border-box;
+}
+.anggota-form-row input:focus,
+.anggota-form-row select:focus,
+.anggota-form-row textarea:focus {
+  outline: none;
+  border-color: #007bff;
+  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
+}
+.anggota-form-row input:disabled {
+  background: #f5f5f5; color: #666;
+}
+.anggota-form-row input.error,
+.anggota-form-row select.error,
+.anggota-form-row textarea.error {
+  border-color: #d32f2f;
+}
+.anggota-form-grid-2 {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+}
+@media (max-width: 480px) {
+  .anggota-form-grid-2 { grid-template-columns: 1fr; }
+}
+
+.anggota-radio-group {
+  display: flex; gap: 16px; padding-top: 4px;
+}
+.anggota-radio-group label {
+  font-weight: normal;
+  display: flex; align-items: center; gap: 6px;
+  cursor: pointer; margin-bottom: 0;
+}
+
+.anggota-field-error {
+  color: #d32f2f; font-size: 0.8rem;
+  margin-top: 4px; display: none;
+}
+.anggota-field-error.show { display: block; }
+
+.anggota-btn-submit {
+  width: 100%; padding: 13px;
+  background: linear-gradient(135deg, #007bff, #0056b3);
+  color: #fff; border: none; border-radius: 10px;
+  font-size: 1rem; font-weight: 700; cursor: pointer;
+  margin-top: 8px; transition: transform 0.1s, box-shadow 0.2s;
+}
+.anggota-btn-submit:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(0, 123, 255, 0.35);
+}
+.anggota-btn-submit:disabled {
+  background: #ccc; cursor: not-allowed;
+}
+
+/* === PROGRESS BAR === */
+.anggota-form-progress { margin: 16px 0 8px; }
+.anggota-progress-bar {
+  height: 6px; background: #eee;
+  border-radius: 3px; overflow: hidden;
+}
+.anggota-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #28a745, #007bff);
+  width: 0%; transition: width 0.3s;
+}
+.anggota-progress-text {
+  font-size: 0.8rem; color: #666; margin-top: 4px;
+}
+
+.anggota-divider {
+  display: flex; align-items: center; gap: 12px;
+  margin: 16px 0; color: #999; font-size: 0.85rem;
+}
+.anggota-divider::before, .anggota-divider::after {
+  content: ''; flex: 1; height: 1px; background: #ddd;
+}
+
+/* === USER CARD (setelah login) === */
+.anggota-user-card {
+  background: linear-gradient(135deg, #1a237e, #283593);
+  color: #fff;
+  border-radius: 16px;
+  padding: 20px;
+  max-width: 480px;
+  margin: 20px auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-shadow: 0 10px 30px rgba(26, 35, 126, 0.3);
+}
+.anggota-user-avatar {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  object-fit: cover;
+  background: #fff;
+  flex-shrink: 0;
+}
+.anggota-user-info h3 {
+  font-size: 1.1rem; margin-bottom: 4px;
+}
+.anggota-user-info p {
+  font-size: 0.85rem; opacity: 0.85; margin-bottom: 2px;
+}
+.anggota-user-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  font-size: 0.75rem;
+  margin-top: 6px;
+}
+.anggota-btn-logout {
+  width: 100%; padding: 10px;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff; border: none;
+  border-radius: 8px; cursor: pointer;
+  font-weight: 600; margin-top: 12px;
+}
+.anggota-btn-logout:hover { background: rgba(255, 255, 255, 0.25); }
+
+
+/* ============================================================
+   ADMIN: DAFTAR ANGGOTA
+   ============================================================ */
+
+.anggota-filter-bar {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+.anggota-filter-bar .form-group {
+  flex: 1;
+  min-width: 160px;
+  margin: 0;
+}
+.anggota-filter-bar select,
+.anggota-filter-bar input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  background: #fff;
+}
+.anggota-filter-bar button {
+  padding: 9px 18px;
+  background: #0f3b63;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.anggota-filter-bar button:hover { background: #15527d; }
+.anggota-filter-bar button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.anggota-list-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.anggota-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: box-shadow 0.2s;
+}
+.anggota-card:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+.anggota-card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.anggota-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #e2e8f0;
+  flex-shrink: 0;
+}
+.anggota-info { flex: 1; min-width: 0; }
+.anggota-info h4 {
+  margin: 0 0 2px;
+  font-size: 1rem;
+  color: #0f3b63;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.anggota-email {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.anggota-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 0.7rem;
+  border-radius: 10px;
+  font-weight: 600;
+  margin-top: 4px;
+}
+.anggota-badge-google { background: #fef3c7; color: #92400e; }
+.anggota-badge-email  { background: #dbeafe; color: #1e40af; }
+
+.anggota-card-body {
+  display: grid;
+  gap: 6px;
+  font-size: 0.85rem;
+}
+.anggota-detail-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px dashed #e2e8f0;
+}
+.anggota-detail-row:last-child { border-bottom: none; }
+.anggota-label {
+  color: #64748b;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.anggota-value {
+  color: #1e293b;
+  text-align: right;
+  word-break: break-word;
+}
+.anggota-wa-link {
+  color: #16a34a;
+  text-decoration: none;
+}
+.anggota-wa-link:hover { text-decoration: underline; }
+
+.anggota-motivasi .anggota-value {
+  text-align: left;
+  font-style: italic;
+  color: #475569;
+}
+
+.anggota-card-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  padding-top: 8px;
+  border-top: 1px solid #e2e8f0;
+}
+.btn-anggota-hapus {
+  padding: 6px 14px;
+  background: #fee2e2;
+  color: #b91c1c;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.btn-anggota-hapus:hover { background: #fecaca; }
+.btn-anggota-hapus:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.anggota-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 40px 20px;
+  color: #94a3b8;
+}
+.anggota-empty .empty-icon {
+  font-size: 2.5rem;
+  margin-bottom: 12px;
+}
+.anggota-empty h4 {
+  margin: 0 0 4px;
+  color: #64748b;
+}
+.anggota-empty p {
+  margin: 0;
+  font-size: 0.85rem;
+}
