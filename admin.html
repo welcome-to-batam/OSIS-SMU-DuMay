@@ -43,6 +43,7 @@
             <a href="#agenda" class="side-link">▦ <span>Agenda Kegiatan</span></a>
             <a href="#galeri" class="side-link">▧ <span>Galeri Kegiatan</span></a>
             <a href="#pengurus" class="side-link">♙ <span>Pengurus OSIS</span></a>
+            <a href="#anggota" class="side-link">★ <span>Anggota OSIS</span></a>
             <a href="#aspirasi" class="side-link">✉ <span>Aspirasi Siswa</span></a>
 
             <div class="sidebar-bottom">
@@ -92,6 +93,13 @@
                     <small>Pesan dari siswa</small>
                 </article>
             </section>
+
+                 <article class="stat-card teal">
+    <span class="stat-icon">★</span>
+    <p>Anggota Terdaftar</p>
+    <h3 class="anggota-count">0</h3>
+    <small>Pendaftar via form publik</small>
+</article>
 
             <section class="content-panel">
                 <div class="panel-heading">
@@ -146,6 +154,15 @@
                             <p>Lihat pesan, saran, dan masukan siswa.</p>
                         </div>
                         <span class="feature-arrow">›</span>
+                    </a>
+
+                    <a href="#anggota" class="feature-card">
+    <span class="feature-icon teal">★</span>
+    <div>
+        <h4>Anggota OSIS</h4>
+        <p>Lihat siswa yang terdaftar sebagai anggota.</p>
+    </div>
+    <span class="feature-arrow">›</span>
                     </a>
 
                     <a href="#pengaturan" class="feature-card">
@@ -515,6 +532,72 @@
 
 </section>
 
+                <section class="content-panel module-panel" id="anggota">
+    <div class="module-heading">
+        <div>
+            <h3>Anggota OSIS</h3>
+            <p>Daftar siswa yang terdaftar via form pendaftaran.</p>
+        </div>
+        <span class="module-status">Data Anggota</span>
+    </div>
+
+    <div class="agenda-summary">
+        <div class="agenda-summary-card">
+            <span>Total Anggota</span>
+            <strong class="anggota-count">0</strong>
+        </div>
+    </div>
+
+    <div class="agenda-list-panel">
+        <h4>Daftar Anggota OSIS</h4>
+
+        <div class="anggota-filter-bar">
+            <div class="form-group">
+                <label>Filter Bidang</label>
+                <select id="filterAnggotaBidang">
+                    <option value="">Semua Bidang</option>
+                    <option value="Ketua OSIS">Ketua OSIS</option>
+                    <option value="Wakil Ketua OSIS">Wakil Ketua OSIS</option>
+                    <option value="Sekretaris">Sekretaris</option>
+                    <option value="Bendahara">Bendahara</option>
+                    <option value="Humas">Humas</option>
+                    <option value="Kominfo">Kominfo</option>
+                    <option value="Olahraga">Olahraga</option>
+                    <option value="Seni Budaya">Seni Budaya</option>
+                    <option value="Keagamaan">Keagamaan</option>
+                    <option value="Kewirausahaan">Kewirausahaan</option>
+                    <option value="Kedisiplinan">Kedisiplinan</option>
+                    <option value="Belajar">Belajar</option>
+                    <option value="Lingkungan">Lingkungan</option>
+                    <option value="Lainnya">Lainnya</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Filter Jabatan</label>
+                <select id="filterAnggotaJabatan">
+                    <option value="">Semua Jabatan</option>
+                    <option value="Ketua">Ketua</option>
+                    <option value="Wakil Ketua">Wakil Ketua</option>
+                    <option value="Sekretaris">Sekretaris</option>
+                    <option value="Bendahara">Bendahara</option>
+                    <option value="Ketua Bidang">Ketua Bidang</option>
+                    <option value="Anggota">Anggota</option>
+                    <option value="Lainnya">Lainnya</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Cari (Nama / NIS / Kelas)</label>
+                <input type="text" id="searchAnggota" placeholder="Ketik untuk cari...">
+            </div>
+            <button type="button" id="btnRefreshAnggota">Refresh</button>
+        </div>
+
+        <div id="anggotaList" class="anggota-list-grid">
+            <p>Memuat data anggota...</p>
+        </div>
+    </div>
+    </section>
+
             <section class="content-panel module-panel" id="pengaturan">
                 <h3>Pengaturan</h3>
                 <p>Tempat mengelola pengaturan dan akun administrator.</p>
@@ -600,5 +683,6 @@
     <script type="module" src="./gallery.js"></script>
     <script type="module" src="./pengurus.js"></script>
     <script type="module" src="./admin-aspirasi.js"></script>
+    <script type="module" src="./anggota.js"></script>
 </body>
 </html>
