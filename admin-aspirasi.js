@@ -1,3 +1,16 @@
+/**
+ * ADMIN ASPIRASI - Modified version
+ * OSIS SMU DuMay
+ *
+ * CHANGES:
+ * - Tampilkan foto profil bulat kecil di sebelah nama di setiap aspirasi card
+ * - Backward compat: aspirasi lama (anonymous, tanpa photoURL) → pakai avatar inisial
+ *
+ * Original features tetap dipertahankan:
+ * - Filter total / baru / selesai
+ * - Ubah status aspirasi
+ * - Hapus aspirasi
+ */
 
 import { db, auth } from "./firebase.js";
 
@@ -18,6 +31,48 @@ const baruEl = document.querySelector(".aspirasi-new-count");
 const selesaiEl = document.querySelector(".aspirasi-done-count");
 
 const ADMIN_UID = "HWQfLxdBkqNWNdeCxec0PD3ddBJ2";
+
+// === AVATAR INISIAL FALLBACK ===
+const AVATAR_COLORS = [
+    '#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8',
+    '#F7DC6F', '#BB8FCE', '#85C1E9', '#F1948A', '#82E0AA'
+];
+
+function hashString(str) {
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+        hash = str.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    return Math.abs(hash);
+}
+
+function getInitials(name) {
+    if (!name) return '?';
+    const parts = name.trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return '?';
+    if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
+    return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+}
+
+function pickColor(name) {
+    return AVATAR_COLORS[hashString(name) % AVATAR_COLORS.length];
+}
+
+function generateInitialAvatarSVG(name) {
+    const color = pickColor(name);
+    const initials = getInitials(name);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="50" fill="${color}"/>
+        <text x="50" y="58" font-size="40" fill="white" text-anchor="middle" font-family="sans-serif" font-weight="bold">${initials}</text>
+    </svg>`;
+    return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+}
+
+// Tentukan URL foto untuk display
+function getPhotoURL(item) {
+    if (item.photoURL) return item.photoURL;
+    return generateInitialAvatarSVG(item.nama || '?');
+}
 
 function aman(teks) {
     return String(teks ?? "").replace(/[&<>"']/g, karakter => ({
@@ -77,8 +132,15 @@ function tampilkanAspirasi(snapshot) {
         const kartu = document.createElement("div");
         kartu.className = "admin-aspirasi-card";
 
+        // Tentukan foto profil
+        const photoURL = getPhotoURL(item);
+        const namaForFallback = item.nama || '?';
+
         kartu.innerHTML = `
             <div class="admin-aspirasi-heading">
+                <img src="${aman(photoURL)}" alt="Foto ${aman(item.nama)}"
+                     class="admin-aspirasi-photo"
+                     onerror="this.onerror=null; this.src='${generateInitialAvatarSVG(namaForFallback)}';">
                 <div>
                     <strong>${aman(item.nama)}</strong>
                     <span>${aman(item.kelas)}</span>
@@ -168,4 +230,3 @@ daftar.addEventListener("click", async event => {
         tombol.disabled = false;
     }
 });
-          
