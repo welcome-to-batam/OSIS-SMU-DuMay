@@ -355,7 +355,8 @@ function showToast(msg, type = '') {
 // === MODAL CONTROL ===
 function openModal() {
   if (auth.currentUser) {
-    showToast('Anda sudah terdaftar sebagai anggota', 'success');
+    // User sudah login → langsung ke halaman profil, jangan buka modal
+    window.location.href = 'profil-anggota.html';
     return;
   }
   if (modal) {
@@ -375,8 +376,32 @@ function closeModal() {
 if (btnAnggota) {
   btnAnggota.addEventListener('click', (e) => {
     e.preventDefault();
-    openModal();
+    if (auth.currentUser) {
+      // Sudah login → arahkan ke halaman profil anggota
+      window.location.href = 'profil-anggota.html';
+    } else {
+      // Belum login → buka modal form pendaftaran
+      openModal();
+    }
   });
+}
+
+// === Tampilkan badge "✓ Anggota" di menu card kalau sudah login ===
+function updateMenuBadge(loggedIn) {
+  if (!btnAnggota) return;
+  let badge = btnAnggota.querySelector('.anggota-menu-badge');
+  if (loggedIn) {
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.className = 'anggota-menu-badge';
+      badge.textContent = '✓ Anggota';
+      btnAnggota.appendChild(badge);
+    }
+    btnAnggota.classList.add('logged-in');
+  } else {
+    if (badge) badge.remove();
+    btnAnggota.classList.remove('logged-in');
+  }
 }
 
 if (btnClose) btnClose.addEventListener('click', closeModal);
@@ -642,6 +667,8 @@ function renderUserCard(user, memberData) {
 // === AUTH STATE LISTENER ===
 onAuthStateChanged(auth, async (user) => {
   if (user) {
+    // Update badge menu card → user sudah login
+    updateMenuBadge(true);
     try {
       const snap = await get(ref(db, 'anggota_osis/' + user.uid));
       renderUserCard(user, snap.exists() ? snap.val() : null);
@@ -650,6 +677,8 @@ onAuthStateChanged(auth, async (user) => {
       renderUserCard(user, null);
     }
   } else {
+    // Hilangkan badge → user belum login
+    updateMenuBadge(false);
     if (userDisplay) userDisplay.innerHTML = '';
   }
 });
