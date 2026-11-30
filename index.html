@@ -161,8 +161,9 @@
         </div>
 
         <div class="anggota-auth-tabs">
-            <button class="anggota-tab active" data-tab="email">Email & Password</button>
-            <button class="anggota-tab" data-tab="google">Google Gmail</button>
+    <button class="anggota-tab active" data-tab="daftar">Daftar</button>
+    <button class="anggota-tab" data-tab="login">Login</button>
+    <button class="anggota-tab" data-tab="google">Google</button>
         </div>
 
         <!-- Panel Email -->
@@ -190,6 +191,21 @@
                 <button type="submit" class="anggota-btn-submit" id="btn-submit-email-anggota" disabled>Daftar Sekarang</button>
             </form>
         </div>
+
+        <!-- Panel Login (untuk user yang sudah punya akun) -->
+<div id="panel-login-anggota" style="display:none;">
+    <form id="form-anggota-login">
+        <div class="anggota-form-row">
+            <label for="login-email-anggota">Email <span class="anggota-req">*</span></label>
+            <input type="email" id="login-email-anggota" placeholder="nama@email.com" required>
+        </div>
+        <div class="anggota-form-row">
+            <label for="login-password-anggota">Password <span class="anggota-req">*</span></label>
+            <input type="password" id="login-password-anggota" placeholder="Password Anda" required>
+        </div>
+        <button type="submit" class="anggota-btn-submit" id="btn-submit-login-anggota" disabled>Masuk</button>
+    </form>
+</div>
 
         <!-- Panel Google -->
         <div id="panel-google-anggota" style="display:none;">
