@@ -1,13 +1,34 @@
+/**
+ * KOMENTAR PUBLIC - Modified version
+ * OSIS SMU DuMay
+ *
+ * CHANGES:
+ * - Komentar/balasan/tanggapan WAJIB login sebagai anggota OSIS
+ * - Nama + Kelas auto-filled dari data anggota yang login (read-only)
+ * - Foto profil bulat tampil di setiap komentar/balasan/tanggapan
+ * - Submission menyertakan uid + photoURL
+ * - Backward compat: komentar lama (anonymous) tetap bisa dibaca tanpa foto
+ *
+ * Original features tetap dipertahankan:
+ * - 3 level diskusi (komentar → balasan → tanggapan)
+ * - Like/unlike reaksi
+ * - Nested replies
+ */
 
-import { db } from "./firebase.js";
+import { db, auth } from "./firebase.js";
 
 import {
     ref,
     push,
     set,
+    get,
     onValue,
     serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-database.js";
+
+import {
+    onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
 
 const parameter = new URLSearchParams(window.location.search);
 const aspirasiId = parameter.get("aspirasi");
@@ -20,6 +41,52 @@ let semuaBalasan = {};
 let semuaReaksiKomentar = {};
 let semuaReaksiBalasan = {};
 let semuaTanggapan = {};
+
+// === STATE: anggota yang login ===
+let currentUser = null;
+let currentMemberData = null;
+
+// === AVATAR INISIAL FALLBACK ===
+const AVATAR_COLORS = [
+    '#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8',
+    '#F7DC6F', '#BB8FCE', '#85C1E9', '#F1948A', '#82E0AA'
+];
+
+function hashString(str) {
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+        hash = str.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    return Math.abs(hash);
+}
+
+function getInitials(name) {
+    if (!name) return '?';
+    const parts = name.trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return '?';
+    if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
+    return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+}
+
+function pickColor(name) {
+    return AVATAR_COLORS[hashString(name) % AVATAR_COLORS.length];
+}
+
+function generateInitialAvatarSVG(name) {
+    const color = pickColor(name);
+    const initials = getInitials(name);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="50" fill="${color}"/>
+        <text x="50" y="58" font-size="40" fill="white" text-anchor="middle" font-family="sans-serif" font-weight="bold">${initials}</text>
+    </svg>`;
+    return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+}
+
+// Ambil URL foto untuk display (dengan fallback ke inisial)
+function getPhotoURL(item) {
+    if (item.photoURL) return item.photoURL;
+    return generateInitialAvatarSVG(item.nama || '?');
+}
 
 function aman(teks) {
     return String(teks ?? "").replace(/[&<>"']/g, karakter => ({
@@ -59,11 +126,89 @@ function ambilIDPengunjung() {
 
 const pengunjungID = ambilIDPengunjung();
 
-if (!aspirasiId) {
-    detailAspirasi.innerHTML =
-        "<p>Identitas aspirasi tidak ditemukan.</p>";
-    daftarKomentar.innerHTML = "";
-} else {
+// === AUTH GATE: cek login dulu sebelum tampilkan diskusi ===
+onAuthStateChanged(auth, async (user) => {
+    currentUser = user;
+
+    if (!user) {
+        // Belum login → tampilkan login required card
+        if (detailAspirasi) {
+            detailAspirasi.innerHTML = `
+                <div style="background:#fff; border-radius:12px; padding:40px 24px; text-align:center; border:1px dashed #cbd5e1;">
+                    <div style="font-size:3rem; margin-bottom:12px;">🔒</div>
+                    <h3 style="color:#1a237e; margin:0 0 8px; font-size:1.15rem;">Login Diperlukan</h3>
+                    <p style="color:#64748b; margin:0 0 18px; line-height:1.6;">
+                        Diskusi aspirasi hanya bisa diikuti oleh anggota OSIS yang sudah login.
+                    </p>
+                    <a href="index.html" style="
+                        display:inline-block;
+                        padding:12px 24px;
+                        background:#007bff;
+                        color:#fff;
+                        text-decoration:none;
+                        border-radius:10px;
+                        font-weight:600;
+                    ">← Login / Daftar di Beranda</a>
+                </div>
+            `;
+        }
+        if (daftarKomentar) daftarKomentar.innerHTML = '';
+        return;
+    }
+
+    // Sudah login → load data anggota
+    try {
+        const snap = await get(ref(db, 'anggota_osis/' + user.uid));
+
+        if (!snap.exists()) {
+            if (detailAspirasi) {
+                detailAspirasi.innerHTML = `
+                    <div style="background:#fff; border-radius:12px; padding:40px 24px; text-align:center; border:1px dashed #cbd5e1;">
+                        <div style="font-size:3rem; margin-bottom:12px;">⚠️</div>
+                        <h3 style="color:#1a237e; margin:0 0 8px; font-size:1.15rem;">Data Anggota Belum Lengkap</h3>
+                        <p style="color:#64748b; margin:0 0 18px; line-height:1.6;">
+                            Akun Anda belum terdaftar sebagai anggota OSIS. Silakan lengkapi pendaftaran terlebih dahulu.
+                        </p>
+                        <a href="index.html" style="
+                            display:inline-block;
+                            padding:12px 24px;
+                            background:#007bff;
+                            color:#fff;
+                            text-decoration:none;
+                            border-radius:10px;
+                            font-weight:600;
+                        ">← Lengkapi Pendaftaran</a>
+                    </div>
+                `;
+            }
+            if (daftarKomentar) daftarKomentar.innerHTML = '';
+            return;
+        }
+
+        currentMemberData = snap.val();
+
+        // Lanjut load aspirasi & komentar
+        loadAspirasiAndKomentar();
+
+    } catch (err) {
+        console.error('Gagal load data anggota:', err);
+        if (detailAspirasi) {
+            detailAspirasi.innerHTML = `
+                <div style="background:#fee2e2; border-radius:12px; padding:24px; text-align:center;">
+                    <p style="color:#b91c1c; margin:0;">Gagal memverifikasi data anggota: ${aman(err.message)}</p>
+                </div>
+            `;
+        }
+    }
+});
+
+function loadAspirasiAndKomentar() {
+    if (!aspirasiId) {
+        detailAspirasi.innerHTML =
+            "<p>Identitas aspirasi tidak ditemukan.</p>";
+        daftarKomentar.innerHTML = "";
+        return;
+    }
 
     // Membaca detail aspirasi
     onValue(ref(db, `aspirasi/${aspirasiId}`), snapshot => {
@@ -74,12 +219,19 @@ if (!aspirasiId) {
         }
 
         const data = snapshot.val();
+        const photoURL = getPhotoURL(data);
+        const namaForFallback = data.nama || '?';
 
         detailAspirasi.innerHTML = `
             <article class="aspirasi-card">
                 <div class="aspirasi-card-top">
-                    <strong>${aman(data.nama)}</strong>
-                    <span>${aman(data.kelas)}</span>
+                    <img src="${aman(photoURL)}" alt="Foto ${aman(data.nama)}"
+                         class="aspirasi-card-photo"
+                         onerror="this.onerror=null; this.src='${generateInitialAvatarSVG(namaForFallback)}';">
+                    <div class="aspirasi-card-identity">
+                        <strong>${aman(data.nama)}</strong>
+                        <span>${aman(data.kelas)}</span>
+                    </div>
                 </div>
 
                 <div class="aspirasi-kategori">
@@ -141,8 +293,51 @@ function hitungReaksi(objek) {
     return { suka, tidakSuka };
 }
 
+// === Generate form dengan nama+kelas auto-filled ===
+function generateFormHTML(formId, formClass, komentarId, balasanId, placeholder, submitLabel) {
+    if (!currentMemberData) return '';
+
+    const nama  = currentMemberData.namaLengkap || '';
+    const kelas = currentMemberData.kelas || '';
+    const photoURL = currentMemberData.photoURL || generateInitialAvatarSVG(nama);
+
+    return `
+        <div class="komentar-member-info">
+            <img src="${aman(photoURL)}" alt="Foto profil" class="komentar-member-photo"
+                 onerror="this.onerror=null; this.src='${generateInitialAvatarSVG(nama)}';">
+            <div>
+                <strong>${aman(nama)}</strong>
+                <small>Mengomentari sebagai anggota OSIS</small>
+            </div>
+        </div>
+
+        <form id="${formId}" class="${formClass}"
+              data-komentar="${aman(komentarId || '')}"
+              data-balasan="${aman(balasanId || '')}">
+
+            <input type="hidden" name="nama" value="${aman(nama)}">
+            <input type="hidden" name="kelas" value="${aman(kelas)}">
+
+            <div class="komentar-readonly-info">
+                <span><strong>${aman(nama)}</strong></span>
+                <span class="komentar-readonly-kelas">${aman(kelas)}</span>
+            </div>
+
+            <textarea
+                name="isi"
+                placeholder="${placeholder}"
+                maxlength="1000"
+                rows="3"
+                required
+            ></textarea>
+
+            <button type="submit">${submitLabel}</button>
+        </form>
+    `;
+}
+
 function tampilkanKomentar() {
-    if (!aspirasiId) return;
+    if (!aspirasiId || !currentMemberData) return;
 
     const daftar = Object.entries(semuaKomentar)
         .map(([id, data]) => ({ id, ...data }))
@@ -171,12 +366,21 @@ function tampilkanKomentar() {
         const jumlahReaksi = hitungReaksi(reaksi);
         const reaksiSaya = reaksi[pengunjungID]?.jenis || "";
 
+        // Foto profil komentar
+        const photoURL = getPhotoURL(item);
+        const namaForFallback = item.nama || '?';
+
         html += `
             <article class="komentar-item">
 
                 <div class="komentar-identitas">
-                    <strong>${aman(item.nama)}</strong>
-                    <span>${aman(item.kelas)}</span>
+                    <img src="${aman(photoURL)}" alt="Foto ${aman(item.nama)}"
+                         class="komentar-photo"
+                         onerror="this.onerror=null; this.src='${generateInitialAvatarSVG(namaForFallback)}';">
+                    <div class="komentar-identitas-text">
+                        <strong>${aman(item.nama)}</strong>
+                        <span>${aman(item.kelas)}</span>
+                    </div>
                 </div>
 
                 <p class="komentar-isi">
@@ -236,12 +440,21 @@ function tampilkanKomentar() {
                     (a.tanggalDibuat || 0) - (b.tanggalDibuat || 0)
                 );
 
+            // Foto profil balasan
+            const photoURLJawaban = getPhotoURL(jawaban);
+            const namaForFallbackJawaban = jawaban.nama || '?';
+
             html += `
                 <div class="balasan-item">
 
                     <div class="komentar-identitas">
-                        <strong>${aman(jawaban.nama)}</strong>
-                        <span>${aman(jawaban.kelas)}</span>
+                        <img src="${aman(photoURLJawaban)}" alt="Foto ${aman(jawaban.nama)}"
+                             class="komentar-photo"
+                             onerror="this.onerror=null; this.src='${generateInitialAvatarSVG(namaForFallbackJawaban)}';">
+                        <div class="komentar-identitas-text">
+                            <strong>${aman(jawaban.nama)}</strong>
+                            <span>${aman(jawaban.kelas)}</span>
+                        </div>
                     </div>
 
                     <p class="komentar-isi">
@@ -286,11 +499,19 @@ function tampilkanKomentar() {
 
             // Menampilkan tanggapan terhadap balasan
             daftarTanggapan.forEach(tanggapanItem => {
+                const photoURLTanggapan = getPhotoURL(tanggapanItem);
+                const namaForFallbackTanggapan = tanggapanItem.nama || '?';
+
                 html += `
                     <div class="tanggapan-item">
                         <div class="komentar-identitas">
-                            <strong>${aman(tanggapanItem.nama)}</strong>
-                            <span>${aman(tanggapanItem.kelas)}</span>
+                            <img src="${aman(photoURLTanggapan)}" alt="Foto ${aman(tanggapanItem.nama)}"
+                                 class="komentar-photo"
+                                 onerror="this.onerror=null; this.src='${generateInitialAvatarSVG(namaForFallbackTanggapan)}';">
+                            <div class="komentar-identitas-text">
+                                <strong>${aman(tanggapanItem.nama)}</strong>
+                                <span>${aman(tanggapanItem.kelas)}</span>
+                            </div>
                         </div>
 
                         <p class="komentar-isi">
@@ -328,42 +549,19 @@ function tampilkanKomentar() {
         `;
     });
 
-    html += `
-        <form id="formKomentarBaru" class="form-komentar">
-            <h3>Tulis Komentar</h3>
-
-            <input
-                type="text"
-                name="nama"
-                placeholder="Nama lengkap"
-                maxlength="80"
-                required
-            >
-
-            <input
-                type="text"
-                name="kelas"
-                placeholder="Kelas"
-                maxlength="30"
-                required
-            >
-
-            <textarea
-                name="isi"
-                placeholder="Tuliskan pendapat atau dukunganmu..."
-                maxlength="1000"
-                rows="3"
-                required
-            ></textarea>
-
-            <button type="submit">Kirim Komentar</button>
-        </form>
-    `;
+    // Form komentar baru di bawah
+    html += generateFormHTML(
+        'formKomentarBaru',
+        'form-komentar',
+        '', '',
+        'Tuliskan pendapat atau dukunganmu...',
+        'Kirim Komentar'
+    );
 
     daftarKomentar.innerHTML = html;
 }
 
-// Membuka form balasan atau tanggapan
+// Membuka form balasan atau tanggapan (auto-filled nama+kelas)
 daftarKomentar.addEventListener("click", event => {
     const tombol = event.target.closest(".tombol-balas");
     if (!tombol) return;
@@ -395,40 +593,12 @@ daftarKomentar.addEventListener("click", event => {
         ? "form-tanggapan"
         : "form-balasan";
 
-    tempat.innerHTML = `
-        <form class="${kelasForm}"
-              data-komentar="${aman(komentarId)}"
-              data-balasan="${aman(balasanId || "")}">
+    const placeholder = target === "balasan" ? "Tulis tanggapan..." : "Tulis balasan...";
+    const submitLabel = target === "balasan" ? "Kirim Tanggapan" : "Kirim Balasan";
 
-            <input
-                type="text"
-                name="nama"
-                placeholder="Nama lengkap"
-                maxlength="80"
-                required
-            >
-
-            <input
-                type="text"
-                name="kelas"
-                placeholder="Kelas"
-                maxlength="30"
-                required
-            >
-
-            <textarea
-                name="isi"
-                placeholder="${target === "balasan" ? "Tulis tanggapan..." : "Tulis balasan..."}"
-                maxlength="1000"
-                rows="2"
-                required
-            ></textarea>
-
-            <button type="submit">
-                ${target === "balasan" ? "Kirim Tanggapan" : "Kirim Balasan"}
-            </button>
-        </form>
-    `;
+    // Generate form dengan nama+kelas auto-filled
+    const formId = target === "balasan" ? `formTanggapan-${komentarId}-${balasanId}` : `formBalasan-${komentarId}`;
+    tempat.innerHTML = generateFormHTML(formId, kelasForm, komentarId, balasanId, placeholder, submitLabel);
 });
 
 // Mengirim komentar, balasan, dan tanggapan
@@ -443,8 +613,14 @@ daftarKomentar.addEventListener("submit", async event => {
 
     event.preventDefault();
 
-    const nama = form.elements.nama.value.trim();
-    const kelas = form.elements.kelas.value.trim();
+    if (!currentUser || !currentMemberData) {
+        alert("Anda harus login sebagai anggota OSIS untuk mengirim pesan.");
+        return;
+    }
+
+    // Ambil nama+kelas dari hidden input (sudah auto-filled dari data anggota)
+    const nama = form.elements.nama.value || currentMemberData.namaLengkap;
+    const kelas = form.elements.kelas.value || currentMemberData.kelas;
     const isi = form.elements.isi.value.trim();
 
     if (!nama || !kelas || !isi) {
@@ -477,9 +653,11 @@ daftarKomentar.addEventListener("submit", async event => {
         }
 
         await set(lokasi, {
+            uid: currentUser.uid,                              // ← BARU: link ke anggota
             nama,
             kelas,
             isi,
+            photoURL: currentMemberData.photoURL || '',        // ← BARU: foto profil
             tanggalDibuat: serverTimestamp()
         });
 
@@ -499,7 +677,11 @@ daftarKomentar.addEventListener("submit", async event => {
 
     } catch (error) {
         console.error("Gagal mengirim pesan:", error);
-        alert("Pesan gagal dikirim. Periksa koneksi atau aturan Firebase.");
+        let msg = "Pesan gagal dikirim. Periksa koneksi atau aturan Firebase.";
+        if (error.code === 'PERMISSION_DENIED') {
+            msg = "Permission denied. Pastikan Anda login sebagai anggota OSIS yang terdaftar.";
+        }
+        alert(msg);
     } finally {
         if (tombol.isConnected) {
             tombol.disabled = false;
@@ -565,4 +747,3 @@ daftarKomentar.addEventListener("click", async event => {
         }
     }
 });
-            
