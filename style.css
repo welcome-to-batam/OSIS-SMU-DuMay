@@ -1424,3 +1424,117 @@ main .card {
   margin-left: auto;
   white-space: nowrap;
 }
+
+/* ============================================================
+   FIX CSS: Foto Komentar + Form Komentar Auto-Fill
+   OSIS SMU DuMay
+   ============================================================
+   Tempel ke AKHIR style.css
+   ============================================================ */
+
+/* === FOTO PROFIL DI KOMENTAR (semua level: komentar, balasan, tanggapan) === */
+
+/* Override .komentar-identitas yang lama (column) jadi row dengan foto */
+.komentar-identitas {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 10px !important;
+    margin-bottom: 6px !important;
+}
+
+/* Foto bulat kecil di sebelah nama komentar */
+.komentar-photo {
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 50% !important;
+    object-fit: cover !important;
+    background: #e2e8f0 !important;
+    flex-shrink: 0 !important;
+    border: 2px solid #fff !important;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1) !important;
+}
+
+/* Container text (nama + kelas) di sebelah foto */
+.komentar-identitas-text {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+    min-width: 0 !important;
+    flex: 1 !important;
+}
+
+.komentar-identitas-text strong {
+    font-size: 0.95rem !important;
+    color: #1e293b !important;
+}
+
+.komentar-identitas-text span {
+    font-size: 0.8rem !important;
+    color: #64748b !important;
+}
+
+/* === FORM KOMENTAR: info anggota yang login === */
+.komentar-member-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: linear-gradient(135deg, #dbeafe, #eff6ff);
+    border-radius: 8px;
+    margin-bottom: 12px;
+    border-left: 4px solid #007bff;
+}
+
+.komentar-member-photo {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #fff;
+    background: #e2e8f0;
+    flex-shrink: 0;
+}
+
+.komentar-member-info > div {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.komentar-member-info strong {
+    color: #1e40af;
+    font-size: 0.85rem;
+}
+
+.komentar-member-info small {
+    color: #64748b;
+    font-size: 0.72rem;
+}
+
+/* Read-only info di form komentar (nama+kelas yang sudah auto-filled) */
+.komentar-readonly-info {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 8px 10px;
+    background: #f1f5f9;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    font-size: 0.85rem;
+}
+
+.komentar-readonly-info strong {
+    color: #1e293b;
+}
+
+.komentar-readonly-kelas {
+    color: #64748b;
+    font-size: 0.8rem;
+}
+
+.komentar-readonly-kelas::before {
+    content: "·";
+    margin-right: 6px;
+    color: #cbd5e1;
+}
