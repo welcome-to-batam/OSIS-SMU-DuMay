@@ -16,6 +16,7 @@ import { auth, db } from "./firebase.js";
 
 import {
   createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
   signInWithPopup,
   GoogleAuthProvider,
   onAuthStateChanged,
@@ -39,13 +40,20 @@ const btnClose      = document.getElementById("close-modal-anggota");
 const tabs         = document.querySelectorAll(".anggota-tab");
 const panelEmail   = document.getElementById("panel-email-anggota");
 const panelGoogle  = document.getElementById("panel-google-anggota");
+const panelLogin   = document.getElementById("panel-login-anggota");
 
-// Email form
+// Email form (registration)
 const formEmail    = document.getElementById("form-anggota-email");
 const emailInput   = document.getElementById("anggota-email");
 const pwdInput     = document.getElementById("anggota-password");
 const pwd2Input    = document.getElementById("anggota-password2");
 const btnSubmitE   = document.getElementById("btn-submit-email-anggota");
+
+// Login form (for existing users)
+const formLogin    = document.getElementById("form-anggota-login");
+const loginEmail   = document.getElementById("login-email-anggota");
+const loginPwd     = document.getElementById("login-password-anggota");
+const btnSubmitL   = document.getElementById("btn-submit-login-anggota");
 
 // Google
 const btnGoogle    = document.getElementById("btn-google-signin-anggota");
@@ -311,13 +319,22 @@ function updateProgress() {
   if (!activeTab) return;
 
   let result;
-  if (activeTab === 'email') {
+  if (activeTab === 'daftar') {
     result = calculateProgress('osis-fields-email-anggota', [
       { id: 'anggota-email',    validator: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) },
       { id: 'anggota-password', validator: v => v.length >= 8 },
       { id: 'anggota-password2', validator: v => v === document.getElementById('anggota-password').value && v.length >= 8 }
     ]);
     if (btnSubmitE) btnSubmitE.disabled = result.percent < 100;
+  } else if (activeTab === 'login') {
+    // Login form: hanya butuh email valid + password tidak kosong
+    const emailOK = loginEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(loginEmail.value);
+    const pwdOK   = loginPwd && loginPwd.value.length > 0;
+    const filled  = (emailOK ? 1 : 0) + (pwdOK ? 1 : 0);
+    const total   = 2;
+    const percent = Math.round((filled / total) * 100);
+    result = { filled, total, percent };
+    if (btnSubmitL) btnSubmitL.disabled = percent < 100;
   } else {
     result = calculateProgress('osis-fields-google-anggota');
     if (btnSubmitG) btnSubmitG.disabled = result.percent < 100;
@@ -420,8 +437,9 @@ tabs.forEach(tab => {
     tabs.forEach(t => t.classList.remove('active'));
     tab.classList.add('active');
     const target = tab.dataset.tab;
-    if (panelEmail)  panelEmail.style.display  = target === 'email'  ? 'block' : 'none';
-    if (panelGoogle) panelGoogle.style.display = target === 'google' ? 'block' : 'none';
+    if (panelEmail)  panelEmail.style.display  = target === 'daftar'  ? 'block' : 'none';
+    if (panelLogin)  panelLogin.style.display  = target === 'login'   ? 'block' : 'none';
+    if (panelGoogle) panelGoogle.style.display = target === 'google'  ? 'block' : 'none';
     updateProgress();
   });
 });
@@ -461,6 +479,10 @@ function validatePassword2() {
 if (emailInput)  emailInput.addEventListener('input', () => { validateEmail(); updateProgress(); });
 if (pwdInput)    pwdInput.addEventListener('input',  () => { validatePassword(); validatePassword2(); updateProgress(); });
 if (pwd2Input)   pwd2Input.addEventListener('input', () => { validatePassword2(); updateProgress(); });
+
+// Login form: listen input buat update progress
+if (loginEmail) loginEmail.addEventListener('input', () => { updateProgress(); });
+if (loginPwd)   loginPwd.addEventListener('input',   () => { updateProgress(); });
 
 // Delegate: listen ke semua input field OSIS
 document.addEventListener('input', (e) => {
@@ -535,6 +557,58 @@ if (formEmail) {
   });
 }
 
+// === SUBMIT: Login (existing user) ===
+if (formLogin) {
+  formLogin.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const email = loginEmail.value.trim();
+    const password = loginPwd.value;
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showToast('Format email tidak valid', 'error');
+      loginEmail.focus();
+      return;
+    }
+    if (!password) {
+      showToast('Password wajib diisi', 'error');
+      loginPwd.focus();
+      return;
+    }
+
+    if (btnSubmitL) {
+      btnSubmitL.disabled = true;
+      btnSubmitL.textContent = 'Memproses...';
+    }
+
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      showToast('Login berhasil! Selamat datang kembali.', 'success');
+      closeModal();
+      formLogin.reset();
+    } catch (err) {
+      console.error(err);
+      let msg = 'Gagal login';
+      if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
+        msg = 'Email atau password salah. Coba lagi.';
+      } else if (err.code === 'auth/invalid-email') {
+        msg = 'Format email tidak valid.';
+      } else if (err.code === 'auth/too-many-requests') {
+        msg = 'Terlalu banyak percobaan login gagal. Coba lagi nanti.';
+      } else if (err.code === 'auth/user-disabled') {
+        msg = 'Akun ini dinonaktifkan. Hubungi admin.';
+      }
+      showToast(msg, 'error');
+    } finally {
+      if (btnSubmitL) {
+        btnSubmitL.disabled = false;
+        btnSubmitL.textContent = 'Masuk';
+      }
+      updateProgress();
+    }
+  });
+}
+
 // === GOOGLE SIGN-IN ===
 if (btnGoogle) {
   btnGoogle.addEventListener('click', async () => {
@@ -571,6 +645,14 @@ if (btnGoogle) {
         // ignore
       } else if (err.code === 'auth/operation-not-allowed') {
         showToast('Google Sign-In belum di-enable di Firebase Console.', 'error');
+      } else if (err.code === 'auth/unauthorized-domain') {
+        showToast('Domain belum di-authorize. Buka Firebase Console → Authentication → Settings → Authorized domains → tambah: ' + window.location.hostname, 'error');
+        // Tampilkan pesan lebih detail di console
+        console.error('=== CARA FIX auth/unauthorized-domain ===');
+        console.error('1. Buka https://console.firebase.google.com → project osis-smu-dumay');
+        console.error('2. Authentication → Settings → Authorized domains');
+        console.error('3. Klik "Add domain" → tambah: ' + window.location.hostname);
+        console.error('4. Tunggu 1-2 menit, lalu coba lagi');
       } else {
         showToast('Gagal login dengan Google: ' + err.message, 'error');
       }
