@@ -197,11 +197,13 @@ photoInput.addEventListener('change', async (e) => {
     newPhotoBase64 = compressedBase64;
     photoChanged = true;
 
-    // Tampilkan pratinjau
-    photoPreview.src = compressedBase64;
+    // === UPDATE LANGSUNG KEDUA FOTO: preview kecil + foto besar di profile card ===
+    photoPreview.src = compressedBase64;   // preview kecil di form edit
+    photoEl.src = compressedBase64;        // foto besar di profile card atas
     btnRemovePhoto.style.display = 'inline-block';
 
-    showToast('Foto siap disimpan', 'success');
+    // Pesan yang lebih jelas: foto sudah dipilih, klik Simpan untuk menyimpan permanen
+    showToast('Foto dipilih. Klik "Simpan Perubahan" untuk menyimpan.', 'success');
   } catch (err) {
     console.error('Gagal kompres foto:', err);
     showToast('Gagal memproses foto: ' + err.message, 'error');
@@ -218,10 +220,13 @@ btnRemovePhoto.addEventListener('click', () => {
 
   newPhotoBase64 = fallbackAvatar;
   photoChanged = true;
+
+  // Update kedua foto juga: preview kecil + foto besar
   photoPreview.src = fallbackAvatar;
+  photoEl.src = fallbackAvatar;
   photoInput.value = '';
 
-  showToast('Foto akan dihapus saat disimpan', 'success');
+  showToast('Foto akan dihapus saat klik "Simpan Perubahan"', 'success');
 });
 
 // === SUBMIT FORM ===
