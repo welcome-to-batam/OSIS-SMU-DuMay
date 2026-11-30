@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'osis-dumay-v71';
+const CACHE_NAME = 'osis-dumay-v72';
 
 const ASSETS = [
   './',
