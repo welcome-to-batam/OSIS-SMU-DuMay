@@ -22,7 +22,7 @@ import {
 import {
   ref,
   get,
-  update
+  set
 } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-database.js";
 
 import { compressImage } from "./image-compressor.js";
@@ -271,10 +271,13 @@ form.addEventListener('submit', async (e) => {
   btnSave.textContent = 'Menyimpan...';
 
   try {
-    await update(ref(db, 'anggota_osis/' + currentUser.uid), updateData);
+    // Pakai set() dengan merged data (existing + update) supaya semua field tetap ada
+    // Ini lebih reliable dari update() partial yang bisa kena hasChildren validate
+    const mergedData = { ...memberData, ...updateData };
+    await set(ref(db, 'anggota_osis/' + currentUser.uid), mergedData);
 
     // Update state lokal
-    memberData = { ...memberData, ...updateData };
+    memberData = mergedData;
 
     // Update profile card
     nameEl.textContent = nama;
